@@ -27,6 +27,19 @@ st.set_page_config(
 )
 
 
+def ensure_dataset_and_model() -> None:
+    """Auto-generate dataset and train model on first run if missing (e.g. on a fresh deploy)."""
+    if not DATA_FILE.exists():
+        from dataset_generator import generate_dataset, DATA_DIR
+        DATA_DIR.mkdir(exist_ok=True)
+        df = generate_dataset(rows=750)
+        df.to_csv(DATA_FILE, index=False)
+
+    if not MODEL_FILE.exists():
+        from model import train_model
+        train_model()
+
+
 @st.cache_data
 def load_dataset() -> pd.DataFrame:
     """Load generated hotel dataset."""
@@ -231,6 +244,7 @@ def render_admin_dashboard() -> None:
 
 
 def main() -> None:
+    ensure_dataset_and_model()
     initialize_session()
     render_header()
 
